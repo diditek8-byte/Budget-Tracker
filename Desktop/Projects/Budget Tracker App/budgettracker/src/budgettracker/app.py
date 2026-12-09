@@ -6,6 +6,24 @@ import toga
 from toga.style import Pack
 from toga.style.pack import COLUMN, ROW
 import json
+from decimal import Decimal, InvalidOperation
+
+class LettersOnly:
+   def __call__(self, value):
+      if not value.strip():
+         return "Expense is required."
+      if not all(c.isalpha() or c.isspace() for c in value):
+         return "Letters only."
+      return None
+
+class DecimalOnly:
+   def __call__(self, value):
+      try:
+         if Decimal(value) < 0:
+            return "Can't be negative."
+      except InvalidOperation:
+         return "Enter a number like 25.10."
+      return None
 
 
 class BudgetTracker(toga.App):
@@ -52,17 +70,17 @@ class BudgetTracker(toga.App):
             ),
         )
         self.income_input = toga.TextInput(
-            value=0.00,
+            value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 font_size=13,
-                direction="column",
-                alignment="center",
                 width=100,
                 height=30,
                 margin_top=25,
                 margin_left=5,
             ),
         )
+
 
         self.currency = toga.Label(
             "$",
@@ -74,7 +92,9 @@ class BudgetTracker(toga.App):
         )
 
         income_line = toga.Box(
-            direction=ROW
+           style=toga.style.Pack(
+            direction="row",
+           ),
         )
 
         income_line.add(self.currency)
@@ -99,7 +119,6 @@ class BudgetTracker(toga.App):
                 color="#b15b64",
                 height=150,
                 margin_top=30,
-                padding=10,
                 alignment="center",
               ),
             )
@@ -107,6 +126,7 @@ class BudgetTracker(toga.App):
         income_box.add(income_label)
         income_box.add(income_line)
         income_box.add(enter_income)
+
 
 
         expense_title=toga.Label(
@@ -130,6 +150,7 @@ class BudgetTracker(toga.App):
 
         self.rent_input=toga.TextInput(
             value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 width=75,
                 height=30,
@@ -183,6 +204,7 @@ class BudgetTracker(toga.App):
 
         self.electricity_input=toga.TextInput(
             value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 width=75,
                 font_size=13,
@@ -236,6 +258,7 @@ class BudgetTracker(toga.App):
 
         self.gas_input=toga.TextInput(
             value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 width=75,
                 font_size=13,
@@ -288,6 +311,7 @@ class BudgetTracker(toga.App):
 
         self.water_input=toga.TextInput(
             value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 width=75,
                 font_size=13,
@@ -352,6 +376,7 @@ class BudgetTracker(toga.App):
 
         self.internet_input=toga.TextInput(
             value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 font_size=13,
                 width=75,
@@ -403,6 +428,7 @@ class BudgetTracker(toga.App):
 
         self.grocery_input = toga.TextInput(
             value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 font_size=13,
                 width=75,
@@ -454,6 +480,7 @@ class BudgetTracker(toga.App):
 
         self.credit_input = toga.TextInput(
             value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 width=75,
                 font_size=13,
@@ -504,7 +531,8 @@ class BudgetTracker(toga.App):
         )
 
         self.commuting_input = toga.TextInput(
-            value=0.00,
+            value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 width=75,
                 font_size=13,
@@ -572,8 +600,9 @@ class BudgetTracker(toga.App):
                 margin_right=420,
             )
         )
+        self.expense_widget.add(self.expense_container3)
 
-        category_button = toga.Button(
+        self.category_button = toga.Button(
             "+",
             on_press=self.add_category,
             style=toga.style.Pack(
@@ -600,10 +629,11 @@ class BudgetTracker(toga.App):
                 background_color="#f3eeec",
                 direction="column",
                 height=100,
+                alignment="center"
             ),
         )
 
-        category_box.add(category_button)
+        category_box.add(self.category_button)
         category_box.add(category_label)
 
 
@@ -614,8 +644,10 @@ class BudgetTracker(toga.App):
                 font_size=15,
                 margin=10,
                 background_color="#f3eeec",
+                height=30,
             ),
         )
+
 
         overview_label = toga.Label(
             "Overview",
@@ -720,9 +752,9 @@ class BudgetTracker(toga.App):
                 direction="row",
                 width=500,
                 margin_left=20,
-                margin_top=15,
+                margin_top=5,
                 gap=15,
-                margin_bottom=10,
+                margin_bottom=15
             ),
         )
 
@@ -736,6 +768,17 @@ class BudgetTracker(toga.App):
         overview_box.add(self.remaining_currency)
         overview_box.add(self.remaining_input)
 
+        self.add_expense_box = toga.Box(
+            style=toga.style.Pack(
+                width=120,
+                height=150,
+                direction="column",
+                background_color="#f3eeec",
+                flex=1,
+                margin=10,
+            )
+        )
+
 
         main_box.add(heading_label)
         main_box.add(subtitle_label)
@@ -747,35 +790,49 @@ class BudgetTracker(toga.App):
         main_box.add(overview_label)
         main_box.add(overview_box)
 
-        
-
-        self.main_window = toga.MainWindow(title=self.formal_name)
-
-        self.main_window.show()
-
-        scroll_content = toga.Box(
-            direction=COLUMN,
-        )
                 
         scroll = toga.ScrollContainer(
-            horizontal=False,
+            content=main_box,
+            horizontal=True,
+            vertical=True,
         )
-        
-        scroll.content = scroll_content
-        scroll.content = main_box
+
+        self.main_window = toga.MainWindow(title=self.formal_name, size=(800, 600))
         self.main_window.content = scroll
+        self.main_window.show()
 
 
+        self.unsaved_category = False
         self.load_budget()
 
 
     custom_dict = {}
     budget_dict = {}
 
+    def write_data(self):
+       with open(self.paths.data / "data.json", "w") as file:
+          json.dump({"budget": self.budget_dict, "custom": self.custom_dict}, file, indent=4)
+
+    def refresh_totals(self):
+       if not self.budget_dict:
+          return
+       fixed_keys = ("rent", "electricity", "gas", "water", "internet", "grocery", "credit", "commuting")
+       spent = sum(float(self.budget_dict[k]) for k in fixed_keys)
+       spent += sum(float(v) for v in self.custom_dict.values())
+       self.spent_input.value = spent
+       self.remaining_input.value = float(self.budget_dict["income"]) - spent
+
     
     def add_category(self, widget):
+        if self.unsaved_category:
+           return
+        self.unsaved_category = True
+        self.category_button.enabled = False
+
+       
         self.add_expense_label = toga.TextInput(
             placeholder="Expense",
+            validators=[LettersOnly()],
             style=toga.style.Pack(
                 font_size=14,
                 margin_top=15,
@@ -785,6 +842,7 @@ class BudgetTracker(toga.App):
         )
         self.add_expense_input = toga.TextInput(
             value="0.00",
+            validators=[DecimalOnly()],
             style=toga.style.Pack(
                 width=75,
                 font_size=13,
@@ -829,27 +887,33 @@ class BudgetTracker(toga.App):
         self.add_expense_box.add(self.add_expense_label)
         self.add_expense_box.add(add_expense_line)
         self.add_expense_box.add(self.add_button)
-    
-        self.expense_container3 = toga.Box(
-            style=toga.style.Pack(
-                direction="column",
-                alignment="center",
-                margin_right=420,
-            )
-        )
-    
+
         self.expense_container3.add(self.add_expense_box)
-        self.expense_widget.add(self.expense_container3)
 
-        for self.expense, self.value in self.custom_dict.items():
-           self.expense = self.add_expense_label.value
-           self.value = self.add_expense_input.value
+            
            
-           
-
-
     def save_budget(self, widget):
-        data_file = self.paths.data / "data.json"
+        if self.unsaved_category:
+            if not (self.add_expense_label.is_valid and self.add_expense_input.is_valid):
+              return
+        
+            name = self.add_expense_label.value.strip()
+            self.custom_dict[name] = str(Decimal(self.add_expense_input.value))
+
+            self.new_add_expense_label = toga.Label(
+              name,
+              style=toga.style.Pack(
+                font_size=15,
+                text_align="center",
+                margin_top=15,
+                color="#b15b64",
+              )
+            )
+            box = self.add_expense_box
+            box.replace(old_child=self.add_expense_label, new_child=self.new_add_expense_label)
+
+            self.unsaved_category = False
+            self.category_button.enabled = True
         
         self.budget_dict = {
             "income": str(self.income_input.value),
@@ -862,50 +926,24 @@ class BudgetTracker(toga.App):
             "credit": str(self.credit_input.value),
             "commuting": str(self.commuting_input.value),
         }
-        
-        if hasattr(self, "add_expense_label"):
-          self.expense = self.add_expense_label.value
-
-        if hasattr(self, "add_expense_input"):
-          self.value = str(self.add_expense_input.value)
-          self.custom_dict[self.expense] = float(self.value)
 
 
-        self.data = {
-          "budget": self.budget_dict,
-          "custom": self.custom_dict,
-        }
+        self.write_data()
+        self.earned_input.value = self.budget_dict["income"]
+        self.refresh_totals()
         
         
-        with open(data_file, "w") as file:
-            json.dump(self.data, file, indent=4)
-
-        with open(data_file, "r") as file:
-            self.data = json.load(file)
-    
-        self.earned_input.value = str(self.budget_dict["income"])
-
-        total_budget = float(self.budget_dict["rent"]) + float(self.budget_dict["electricity"]) + float(self.budget_dict["gas"]) + float(self.budget_dict["water"]) + float(self.budget_dict["internet"]) + float(self.budget_dict["grocery"]) + float(self.budget_dict["credit"]) + float(self.budget_dict["commuting"])
-
-        self.spent_input.value = total_budget
-
-        remaining = float(self.budget_dict["income"]) - total_budget
-        self.remaining_input.value = remaining
-
-
-       
-        with open(data_file, "w") as file:
-          json.dump(self.data, file, indent=4)
-          
-
 
     def load_budget(self):
         data_file = self.paths.data / "data.json"
+        if not data_file.exists():
+           return
         
         with open(data_file, "r") as file:
             self.data = json.load(file)
             self.budget_dict = self.data["budget"]
             self.custom_dict = self.data["custom"]
+
         if self.budget_dict:
           self.income_input.value = self.budget_dict["income"]
           self.rent_input.value = self.budget_dict["rent"]
@@ -925,10 +963,10 @@ class BudgetTracker(toga.App):
           self.remaining_input.value = remaining
 
 
-        if self.custom_dict:
-            for self.expense, self.value in self.custom_dict.items():
+
+        for name, amount in self.custom_dict.items():
                 self.saved_expense_label = toga.Label(
-                    "",
+                    name,
                     style=toga.style.Pack(
                         font_size=15,
                         margin_top=15,
@@ -938,6 +976,7 @@ class BudgetTracker(toga.App):
                     )
                 )
                 self.saved_expense_input = toga.TextInput(
+                   value=str(amount),
                     style=toga.style.Pack(
                         width=75,
                         font_size=13,
@@ -959,17 +998,6 @@ class BudgetTracker(toga.App):
                 self.added_line_box.add(self.currency)
                 self.added_line_box.add(self.saved_expense_input)
 
-                self.saved_button = toga.Button(
-                    "Delete",
-                    on_press=self.delete,
-                    style=toga.style.Pack(
-                        width=75,
-                        margin_left=20,
-                        margin_top=17,
-                        font_size=12,
-                    )
-                )
-
                 self.saved_box = toga.Box(
                     style=toga.style.Pack(
                         width=120,
@@ -980,6 +1008,19 @@ class BudgetTracker(toga.App):
                         margin=10
                     )
                 )
+
+                self.saved_button = toga.Button(
+                    "Delete",
+                    on_press=lambda w, n=name, b=self.saved_box: self.delete(n, b),
+                    style=toga.style.Pack(
+                        width=75,
+                        margin_left=20,
+                        margin_top=17,
+                        font_size=12,
+                    )
+                )
+
+                
                 self.saved_box.add(self.saved_expense_label)
                 self.saved_box.add(self.added_line_box)
                 self.saved_box.add(self.saved_button)
@@ -987,39 +1028,23 @@ class BudgetTracker(toga.App):
                 self.expense_container3.add(self.saved_box)
                 self.expense_widget.add(self.expense_container3)
 
-            
-                self.saved_expense_label.text = self.expense
-                self.saved_expense_input.value = float(self.value)
-
-                total_budget = total_budget + float(self.custom_dict[self.expense])
-                self.spent_input.value = total_budget
-
-                remaining = remaining - float(self.custom_dict[self.expense])
-                self.remaining_input.value = remaining      
+                self.refresh_totals()
 
 
-    def delete(self, widget):
-        data_file = self.paths.data / "data.json"
-        self.data = {
-            "budget": self.budget_dict,
-            "custom": self.custom_dict,
-        }
-
-        with open (data_file, "r") as file:
-           self.data = json.load(file)
-        self.custom_dict = self.data["custom"]
-
-        self.custom_dict.pop(self.expense)
-
-        with open(data_file, "w") as file:
-           json.dump(self.data, file, indent=4)
-
-        self.expense_container3.remove(self.saved_box)
-        del self.saved_box
+    def delete(self, name, box):
+        self.custom_dict.pop(name, None)
+        if box.parent is not None:
+           box.parent.remove(box)
+        self.write_data()
+        self.refresh_totals()
+    
 
     def delete_first(self, widget):
-       self.expense_container3.remove(self.add_expense_box)
-       del self.add_expense_box
+        box = self.add_expense_box
+        if box.parent is not None:
+           box.parent.remove(box)
+        self.unsaved_category = False
+        self.category_button.enabled = True
 
 def main():
     return BudgetTracker()
