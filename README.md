@@ -47,6 +47,15 @@ Available categories:
 
 Enter the corresponding when prompted.
 
+## Installing the Budget Tracker App
 
+You can install the App from the release but it is only for MacOS.
+When trying the app and you add a category you can only add another category if you save the budget first with the save budget button.
+
+Built with 
+- Python
+- BeeWare
+
+  
 <img width="2940" height="1912" alt="Screenshot 2026-12-09 at 1 21 12 PM" src="https://github.com/user-attachments/assets/ad4af5e2-0934-4061-9e5b-0ec8ba1c361d" />
 
