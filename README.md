@@ -46,3 +46,7 @@ Available categories:
 - commuting
 
 Enter the corresponding when prompted.
+
+
+<img width="2940" height="1912" alt="Screenshot 2026-12-09 at 1 21 12 PM" src="https://github.com/user-attachments/assets/ad4af5e2-0934-4061-9e5b-0ec8ba1c361d" />
+
